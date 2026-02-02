@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      # 基础配置
+      - N8N_BASIC_AUTH_ACTIVE=true
+      - N8N_BASIC_AUTH_USER=${N8N_USER}
+      - N8N_BASIC_AUTH_PASSWORD=${N8N_PASSWORD}
+      
+      # 时区设置
+      - GENERIC_TIMEZONE=Asia/Shanghai
+      - TZ=Asia/Shanghai
+      
+      # 数据持久化路径
+      - N8N_USER_FOLDER=/home/node/.n8n
+      
+      # Webhook 配置 (如果需要外网访问，修改这里)
+      - WEBHOOK_URL=http://localhost:5678/
+      
+      # 执行数据保留设置
+      - EXECUTIONS_DATA_SAVE_ON_ERROR=all
+      - EXECUTIONS_DATA_SAVE_ON_SUCCESS=all
+      - EXECUTIONS_DATA_SAVE_MANUAL_EXECUTIONS=true
+      
+    volumes:
+      # n8n 数据持久化
+      - ./n8n_data:/home/node/.n8n
+      
+      # 本地文件映射 (重要！用于读写本地文件)
+      - ./local_files:/local_files
+      
+      # 工作流备份目录
+      - ./workflows:/workflows
+      
+      # 自定义脚本目录
+      - ./scripts:/scripts

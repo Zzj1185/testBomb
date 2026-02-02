@@ -1,0 +1,110 @@
+{
+    "name": "小红书自动发布 - xiaohongshu-mcp",
+    "nodes": [
+        {
+            "parameters": {},
+            "id": "manual-trigger-xiaohongshu",
+            "name": "手动触发",
+            "type": "n8n-nodes-base.manualTrigger",
+            "typeVersion": 1,
+            "position": [
+                250,
+                300
+            ]
+        },
+        {
+            "parameters": {
+                "values": {
+                    "string": [
+                        {
+                            "name": "title",
+                            "value": "n8n自动发布测试"
+                        },
+                        {
+                            "name": "content",
+                            "value": "这是通过 n8n + xiaohongshu-mcp 自动发布的测试内容！🎉\n\n如果你看到这条笔记，说明自动化成功了！"
+                        }
+                    ],
+                    "array": [
+                        {
+                            "name": "tags",
+                            "value": [
+                                "测试",
+                                "自动化",
+                                "n8n"
+                            ]
+                        },
+                        {
+                            "name": "images",
+                            "value": []
+                        }
+                    ]
+                }
+            },
+            "id": "set-content-xiaohongshu",
+            "name": "设置发布内容",
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.3,
+            "position": [
+                450,
+                300
+            ]
+        },
+        {
+            "parameters": {
+                "url": "http://101.43.149.208:18060/mcp",
+                "authentication": "none",
+                "sendHeaders": true,
+                "headerParameters": {
+                    "parameters": [
+                        {
+                            "name": "Content-Type",
+                            "value": "application/json"
+                        }
+                    ]
+                },
+                "sendBody": true,
+                "bodyContentType": "json",
+                "jsonBody": "={\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"publish_content\",\n    \"arguments\": {\n      \"title\": {{ $json.title }},\n      \"content\": {{ $json.content }},\n      \"tags\": {{ $json.tags }},\n      \"images\": {{ $json.images }}\n    }\n  },\n  \"id\": 1\n}",
+                "options": {
+                    "timeout": 60000
+                }
+            },
+            "id": "http-publish-xiaohongshu",
+            "name": "发布到小红书",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.2,
+            "position": [
+                650,
+                300
+            ],
+            "notesInFlow": true,
+            "notes": "调用 xiaohongshu-mcp 服务发布内容"
+        }
+    ],
+    "connections": {
+        "手动触发": {
+            "main": [
+                [
+                    {
+                        "node": "设置发布内容",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "设置发布内容": {
+            "main": [
+                [
+                    {
+                        "node": "发布到小红书",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "pinData": {}
+}

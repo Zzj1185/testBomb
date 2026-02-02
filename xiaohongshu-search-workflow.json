@@ -1,0 +1,82 @@
+{
+  "name": "小红书搜索 (HTTP 直连)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "trigger",
+      "name": "手动触发",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={\n  \"keyword\": \"美食\"\n}",
+        "options": {}
+      },
+      "id": "set-keyword",
+      "name": "设置搜索关键词",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [400, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://xiaohongshu-mcp:18060/mcp",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json, text/event-stream"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyContentType": "json",
+        "jsonBody": "={\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"search_feeds\",\n    \"arguments\": {\n      \"keyword\": \"{{ $json.keyword }}\"\n    }\n  },\n  \"id\": 1\n}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "http-search",
+      "name": "搜索小红书",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [600, 300]
+    }
+  ],
+  "connections": {
+    "手动触发": {
+      "main": [
+        [
+          {
+            "node": "设置搜索关键词",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "设置搜索关键词": {
+      "main": [
+        [
+          {
+            "node": "搜索小红书",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "name": "小红书发布 (HTTP 直连)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "trigger",
+      "name": "手动触发",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={\n  \"title\": \"测试标题\",\n  \"content\": \"这是正文内容，可以包含多行文字。\\n\\n支持换行和段落。\",\n  \"images\": [\n    \"https://example.com/image1.jpg\"\n  ],\n  \"tags\": [\"标签1\", \"标签2\"]\n}",
+        "options": {}
+      },
+      "id": "set-params",
+      "name": "设置发布内容",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [400, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://xiaohongshu-mcp:18060/mcp",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json, text/event-stream"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyContentType": "json",
+        "jsonBody": "={\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"publish_content\",\n    \"arguments\": {\n      \"title\": \"{{ $json.title }}\",\n      \"content\": \"{{ $json.content }}\",\n      \"images\": {{ JSON.stringify($json.images) }},\n      \"tags\": {{ JSON.stringify($json.tags) }}\n    }\n  },\n  \"id\": 1\n}",
+        "options": {
+          "timeout": 600000
+        }
+      },
+      "id": "http-publish",
+      "name": "发布到小红书",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [600, 300]
+    }
+  ],
+  "connections": {
+    "手动触发": {
+      "main": [
+        [
+          {
+            "node": "设置发布内容",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "设置发布内容": {
+      "main": [
+        [
+          {
+            "node": "发布到小红书",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
